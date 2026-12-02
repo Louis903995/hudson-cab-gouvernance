@@ -14,7 +14,7 @@ SET moi = CURRENT_USER();
 -- Le rôle qui écrit les règles sans lire les données. Pas rattaché à SYSADMIN.
 CREATE ROLE IF NOT EXISTS GOUVERNANCE
   COMMENT = 'Écrit les règles (tags, politiques, correspondance des dépôts). Ne lit pas les données';
-GRANT ROLE GOUVERNANCE TO USER IDENTIFIER($moi);
+GRANT ROLE GOUVERNANCE TO USER IDENTIFIER('"' || $moi || '"');
 
 -- Usage du warehouse, de la base, et des schémas RAW et MARTS :
 -- il voit les tables (pour y attacher ses politiques), sans pouvoir les lire.
