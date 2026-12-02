@@ -8,17 +8,17 @@
 USE SECONDARY ROLES NONE;
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE NYC_TAXI_WH;
-SET moi = CURRENT_USER();
+SET moi = '"' || CURRENT_USER() || '"';   -- entre guillemets : le nom garde sa casse
 
 -- 1. Les rôles, donnés à l'utilisateur courant pour pouvoir les tester avec USE ROLE
 CREATE ROLE IF NOT EXISTS RH_PAIE           COMMENT = 'Service paie : tous les dépôts, tout en clair';
 CREATE ROLE IF NOT EXISTS RESP_DEPOT_QUEENS COMMENT = 'Responsable du dépôt de Queens : ses chauffeurs, nom et téléphone en clair';
 CREATE ROLE IF NOT EXISTS RESP_DEPOT_BRONX  COMMENT = 'Responsable du dépôt du Bronx : ses chauffeurs, nom et téléphone en clair';
 CREATE ROLE IF NOT EXISTS ANALYSTE          COMMENT = 'Analyste (Priya) : tout MARTS, aucune donnée qui identifie un chauffeur';
-GRANT ROLE RH_PAIE           TO USER IDENTIFIER('"' || $moi || '"');
-GRANT ROLE RESP_DEPOT_QUEENS TO USER IDENTIFIER('"' || $moi || '"');
-GRANT ROLE RESP_DEPOT_BRONX  TO USER IDENTIFIER('"' || $moi || '"');
-GRANT ROLE ANALYSTE          TO USER IDENTIFIER('"' || $moi || '"');
+GRANT ROLE RH_PAIE           TO USER IDENTIFIER($moi);
+GRANT ROLE RESP_DEPOT_QUEENS TO USER IDENTIFIER($moi);
+GRANT ROLE RESP_DEPOT_BRONX  TO USER IDENTIFIER($moi);
+GRANT ROLE ANALYSTE          TO USER IDENTIFIER($moi);
 
 -- 2. Pour tous : le warehouse, la base, le schéma MARTS
 GRANT USAGE ON WAREHOUSE NYC_TAXI_WH TO ROLE RH_PAIE;
