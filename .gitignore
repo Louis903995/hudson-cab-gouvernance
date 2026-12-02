@@ -1,0 +1,11 @@
+# Secrets : ne jamais versionner (mots de passe, clés)
+.env
+*.p8
+*.pem
+
+# Système
+.DS_Store
+
+# Données personnelles (fichier RH, même fictif) : jamais sur le dépôt public
+data/
+*.csv
