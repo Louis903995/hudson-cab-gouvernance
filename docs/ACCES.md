@@ -69,20 +69,22 @@ Les volumes attendus sont calculés sur `data/drivers.csv` et `data/driver_shift
 
 | N° | Rôle | Requête | Attendu | Obtenu | Vert ? |
 |---|---|---|---|---|---|
-| 1 | `RH_PAIE` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER` | 400 / 354 | | |
-| 2 | `RESP_DEPOT_QUEENS` | la même | 161 / 143 | | |
-| 3 | `RESP_DEPOT_QUEENS` | `SELECT DISTINCT depot FROM NYC_TAXI.MARTS.DIM_DRIVER` | une ligne : `Queens` | | |
-| 4 | `RESP_DEPOT_BRONX` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY` | 290 / 290 | | |
-| 5 | `ANALYSTE` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER` | 400 / 354 | | |
-| 6 | `GOUVERNANCE` | la même | erreur `Object does not exist or not authorized` (pas de `SELECT`) | | |
-| 7 | `ACCOUNTADMIN` | la même | 0 ligne, ou refusé selon la hiérarchie : à constater (voir note) | | |
-| 8 | `RH_PAIE` | `SELECT COUNT(*) FROM NYC_TAXI.RAW.DRIVER_SHIFTS` | erreur `not authorized` (les métiers ne lisent que `MARTS`) | | |
-| 9 | `ANALYSTE` | `SELECT COUNT(*) FROM NYC_TAXI.RAW.DRIVERS` | erreur `not authorized` | | |
-| 9 bis | `ACCOUNTADMIN` | `SELECT first_name, email FROM NYC_TAXI.RAW.DRIVERS LIMIT 3` | 3 lignes, `***MASQUE***` dans les deux colonnes (pas de filtre par ligne sur `RAW`) | | |
+| 1 | `RH_PAIE` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER` | 400 / 354 | non exécuté | — |
+| 2 | `RESP_DEPOT_QUEENS` | la même | 161 / 143 | non exécuté | — |
+| 3 | `RESP_DEPOT_QUEENS` | `SELECT DISTINCT depot FROM NYC_TAXI.MARTS.DIM_DRIVER` | une ligne : `Queens` | uniquement `Queens` (capture `deux_roles_queens.png`) | ✅ |
+| 4 | `RESP_DEPOT_BRONX` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY` | 290 / 290 | non exécuté | — |
+| 5 | `ANALYSTE` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER` | 400 / 354 | non exécuté | — |
+| 6 | `GOUVERNANCE` | la même | erreur `Object does not exist or not authorized` (pas de `SELECT`) | non exécuté | — |
+| 7 | `ACCOUNTADMIN` | la même | 0 ligne, ou refusé selon la hiérarchie : à constater (voir note) | non exécuté | — |
+| 8 | `RH_PAIE` | `SELECT COUNT(*) FROM NYC_TAXI.RAW.DRIVER_SHIFTS` | erreur `not authorized` (les métiers ne lisent que `MARTS`) | non exécuté | — |
+| 9 | `ANALYSTE` | `SELECT COUNT(*) FROM NYC_TAXI.RAW.DRIVERS` | erreur `not authorized` | non exécuté | — |
+| 9 bis | `ACCOUNTADMIN` | `SELECT first_name, email FROM NYC_TAXI.RAW.DRIVERS LIMIT 3` | 3 lignes, `***MASQUE***` dans les deux colonnes (pas de filtre par ligne sur `RAW`) | non exécuté | — |
 
 Note sur le test 7 : `00_installation.sql` rattache `TRANSFORMER` à `SYSADMIN`, et `ACCOUNTADMIN` hérite de `SYSADMIN`. `ACCOUNTADMIN` a donc `SELECT` sur `DIM_DRIVER` par héritage : la requête passe, mais la politique d'accès par ligne regarde le rôle courant (`CURRENT_ROLE()`), absent de `ACCES_DEPOT`, d'où **0 ligne**. Si `TRANSFORMER` n'était pas sous `SYSADMIN`, le résultat serait un refus. Une politique ne regarde pas la puissance du rôle.
 
 ### Valeurs visibles
+
+Constaté le 2 décembre 2026 pour `ANALYSTE` (capture `deux_roles_analyste.png` : nom, e-mail, téléphone `***MASQUE***`, naissance `AAAA-01-01`, tous les dépôts) et `RESP_DEPOT_QUEENS` (capture `deux_roles_queens.png` : e-mail et licence `***MASQUE***`, naissance `NULL`, Queens seulement). ✅
 
 Pour le chauffeur `D0003` (dépôt de Queens, en poste). « en clair » = la vraie valeur du fichier, non recopiée ici (dépôt public).
 
@@ -100,21 +102,21 @@ Pour le chauffeur `D0003` (dépôt de Queens, en poste). « en clair » = la vra
 
 | N° | Vérification | Attendu | Obtenu | Vert ? |
 |---|---|---|---|---|
-| 10 | Avec le rôle des outils, après avoir relancé les fichiers SQL : nombre de lignes de `DIM_DRIVER` | 400 / 354 | | |
-| 11 | Avec `RH_PAIE` : l'e-mail de `D0003` est toujours une vraie adresse | contient `@`, différent de `***MASQUE***` | | |
-| 12 | Les politiques sont toujours attachées après la relance (requête de la section 7 du contrat) | la politique de masquage (via le tag `DONNEE_PERSONNELLE`) sur chaque colonne taguée, et la politique d'accès par ligne | | |
+| 10 | Avec le rôle des outils, après avoir relancé les fichiers SQL : nombre de lignes de `DIM_DRIVER` | 400 / 354 | 400 avant purge, 354 après | ✅ |
+| 11 | Avec `RH_PAIE` : l'e-mail de `D0003` est toujours une vraie adresse | contient `@`, différent de `***MASQUE***` | vraies adresses lues (non recopiées, dépôt public) | ✅ |
+| 12 | Les politiques sont toujours attachées après la relance (requête de la section 7 du contrat) | la politique de masquage (via le tag `DONNEE_PERSONNELLE`) sur chaque colonne taguée, et la politique d'accès par ligne | non exécuté | — |
 
 ### Tests ajoutés
 
 | N° | Rôle | Vérification | Attendu | Obtenu | Vert ? |
 |---|---|---|---|---|---|
-| 13 | `RESP_DEPOT_QUEENS` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY` | 365 / 365 | | |
-| 14 | `ANALYSTE` | la même | 914 / 914 | | |
-| 15 | `RESP_DEPOT_QUEENS` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER WHERE depot = 'Bronx'` | 0 | | |
-| 16 | `ANALYSTE` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER WHERE DAYOFYEAR(birth_date) <> 1` | 0 | | |
-| 17 | `TRANSFORMER` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY WHERE driver_name IS NULL` | 25 (les 25 services de chauffeurs inconnus), pas 914 : le rôle des outils voit bien `DIM_DRIVER` | | |
-| 18 | `RESP_DEPOT_BRONX` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DEPOT` | 3 (référentiel sans filtre) | | |
-| 19 | `ANALYSTE` | `SELECT COUNT(DISTINCT table_name) FROM NYC_TAXI.GOUVERNANCE.V_CATALOGUE` | 3 | | |
-| 20 | `GOUVERNANCE` | `SELECT * FROM NYC_TAXI.GOUVERNANCE.ACCES_DEPOT` | 5 lignes : `RH_PAIE` `*`, `ANALYSTE` `*`, `TRANSFORMER` `*`, `RESP_DEPOT_QUEENS` `Queens`, `RESP_DEPOT_BRONX` `Bronx` | | |
-| 21 | `RESP_DEPOT_QUEENS` avec `USE SECONDARY ROLES ALL` | test 2 | à constater : les politiques ne regardent que le rôle principal, mais les droits de lecture s'additionnent | | |
-| 22 | `TRANSFORMER` | après purge : `SELECT COUNT(*) FROM NYC_TAXI.RAW.DRIVERS WHERE end_date < DATEADD(year, -5, CURRENT_DATE())` | 0 | | |
+| 13 | `RESP_DEPOT_QUEENS` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY` | 365 / 365 | non exécuté | — |
+| 14 | `ANALYSTE` | la même | 914 / 914 | non exécuté | — |
+| 15 | `RESP_DEPOT_QUEENS` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER WHERE depot = 'Bronx'` | 0 | non exécuté | — |
+| 16 | `ANALYSTE` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DRIVER WHERE DAYOFYEAR(birth_date) <> 1` | 0 | non exécuté | — |
+| 17 | `TRANSFORMER` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.MART_DRIVER_MONTHLY WHERE driver_name IS NULL` | 25 (les 25 services de chauffeurs inconnus), pas 914 : le rôle des outils voit bien `DIM_DRIVER` | non exécuté | — |
+| 18 | `RESP_DEPOT_BRONX` | `SELECT COUNT(*) FROM NYC_TAXI.MARTS.DIM_DEPOT` | 3 (référentiel sans filtre) | non exécuté | — |
+| 19 | `ANALYSTE` | `SELECT COUNT(DISTINCT table_name) FROM NYC_TAXI.GOUVERNANCE.V_CATALOGUE` | 3 | 3 (DIM_DEPOT 4 colonnes, DIM_DRIVER 12 dont 7 personnelles, MART_DRIVER_MONTHLY 8 dont 2) | ✅ |
+| 20 | `GOUVERNANCE` | `SELECT * FROM NYC_TAXI.GOUVERNANCE.ACCES_DEPOT` | 5 lignes : `RH_PAIE` `*`, `ANALYSTE` `*`, `TRANSFORMER` `*`, `RESP_DEPOT_QUEENS` `Queens`, `RESP_DEPOT_BRONX` `Bronx` | non exécuté | — |
+| 21 | `RESP_DEPOT_QUEENS` avec `USE SECONDARY ROLES ALL` | test 2 | à constater : les politiques ne regardent que le rôle principal, mais les droits de lecture s'additionnent | non exécuté | — |
+| 22 | `TRANSFORMER` | après purge : `SELECT COUNT(*) FROM NYC_TAXI.RAW.DRIVERS WHERE end_date < DATEADD(year, -5, CURRENT_DATE())` | 0 | 0 (354 chauffeurs restants) | ✅ |

@@ -94,12 +94,37 @@ Chaque script commence par son `USE ROLE`. Ordre :
 
 ## Captures
 
-À placer dans `docs/` (à faire) :
+Dans `docs/` :
 
-- [ ] abonnement à l'outil de veille (Feedly ou Inoreader) ;
-- [ ] tags d'une table dans Snowsight (onglet **Details**) ;
-- [ ] la même requête lue par deux rôles ;
+- [x] tags d'une table dans Snowsight : `tags_dim_driver.png` ;
+- [x] la même requête lue par deux rôles : `deux_roles_analyste.png` et `deux_roles_queens.png` ;
+- [x] graphe des tâches avec une exécution réussie : `graphe_taches.png` ;
+- [x] contenu de `QUALITE_RESULTATS` : `qualite_resultats.png` ;
+- [ ] abonnement à l'outil de veille ;
 - [ ] onglet Lineage de `MART_DRIVER_MONTHLY` ;
-- [ ] graphe des tâches avec une exécution réussie ;
-- [ ] contenu de `QUALITE_RESULTATS` ;
 - [ ] résultat de la requête d'audit.
+
+Aucune capture ne montre une valeur personnelle en clair : le dépôt est public.
+
+## État d'avancement
+
+Exécuté dans Snowflake le 2 décembre 2026, avec les valeurs de contrôle obtenues :
+
+| Étape | Résultat constaté |
+|---|---|
+| Installation, chargement (`COPY INTO`, `PURGE = TRUE`) | 400 chauffeurs, 25 951 services, stage vide (R3) |
+| Tables fournies | 25 933 services en staging, 3 dépôts, 400 chauffeurs, 914 lignes mensuelles |
+| Rôle `GOUVERNANCE`, tags, catalogue | 3 tags, 5 tables décrites et taguées |
+| Rôles métier, masquage par tag, filtre par dépôt | analyste : tout masqué sauf l'année ; Queens : ses chauffeurs seulement ; paie : tout en clair |
+| Purge R1 | 46 chauffeurs supprimés (0 service), 354 restants, MARTS reconstruit |
+| Time Travel puis R2 | 400 lignes lues avant la purge ; rétention 1 jour sur les 4 tables RH |
+| Vue `V_CATALOGUE` | lue par `ANALYSTE` : 3 tables, 24 colonnes |
+| Tâches `T_PURGE` → `T_QUALITE` → `T_TABLES` | graphe réussi ; `QUALITE_RESULTATS` : licence_unique 4 ALERTE, email_valide 7 ALERTE, service_rattache 25 OK, telephone_renseigne 12 OK |
+
+Non fait faute de temps :
+
+- la preuve du blocage (seuil de `service_rattache` abaissé à 10 : `T_QUALITE` doit échouer et `T_TABLES` ne pas partir), procédure écrite dans `snowflake/rh/taches_rh.sql`, bloc 4 ;
+- l'audit (`snowflake/gouvernance/06_audit.sql`, écrit mais non exécuté : `ACCESS_HISTORY` a jusqu'à 3 h de retard) ;
+- la capture Lineage, l'abonnement réel à la veille, la région du compte dans `VEILLE.md` et `REGISTRE.md` ;
+- les tests du cahier marqués « non exécuté » dans `docs/ACCES.md` ;
+- le bonus de classification (`snowflake/gouvernance/07_bonus_classification.sql`, écrit, non exécuté).
