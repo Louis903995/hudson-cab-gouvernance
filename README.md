@@ -101,7 +101,7 @@ Dans `docs/` :
 - [x] graphe des tâches avec une exécution réussie : `graphe_taches.png` ;
 - [x] contenu de `QUALITE_RESULTATS` : `qualite_resultats.png` ;
 - [ ] abonnement à l'outil de veille ;
-- [ ] onglet Lineage de `MART_DRIVER_MONTHLY` ;
+- [x] onglet Lineage de `MART_DRIVER_MONTHLY` : `lineage_mart_driver_monthly.png` ;
 - [ ] résultat de la requête d'audit.
 
 Aucune capture ne montre une valeur personnelle en clair : le dépôt est public.
@@ -125,6 +125,6 @@ Non fait faute de temps :
 
 - la preuve du blocage (seuil de `service_rattache` abaissé à 10 : `T_QUALITE` doit échouer et `T_TABLES` ne pas partir), procédure écrite dans `snowflake/rh/taches_rh.sql`, bloc 4 ;
 - l'audit (`snowflake/gouvernance/06_audit.sql`, écrit mais non exécuté : `ACCESS_HISTORY` a jusqu'à 3 h de retard) ;
-- la capture Lineage, l'abonnement réel à la veille, la région du compte dans `VEILLE.md` et `REGISTRE.md` ;
+- l'abonnement réel à la veille, la région du compte dans `VEILLE.md` et `REGISTRE.md` ;
 - les tests du cahier marqués « non exécuté » dans `docs/ACCES.md` ;
 - le bonus de classification (`snowflake/gouvernance/07_bonus_classification.sql`, écrit, non exécuté).
